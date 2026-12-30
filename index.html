@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Type I civilization</title>
+<meta name="claude:search" content="A real-time 3D model of a Type I civilization on the Kardashev scale. Fly between a re-greened Earth, an orbital ring, its tethers, a solar collector belt at geostationary height and a garden city on the Gulf of Panama. Sliders move the sun and grow the civilization from today's 0.73 to 1.0. Dark, full-screen, cinematic space scene; an explorable planet and future city visualization.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D view. Drag to look around, scroll or pinch to move closer."></canvas>
+<div class="scrim" aria-hidden="true"></div>
+<div id="tags" aria-hidden="true"></div>
+
+<header>
+  <div>
+    <h1>Type I</h1>
+    <p>How I picture a civilization that runs on everything one planet can give it.</p>
+  </div>
+  <div class="tools">
+    <button id="tour" aria-pressed="false">Play tour</button>
+    <button id="power" aria-pressed="false">Show power</button>
+    <button id="hide" aria-pressed="false">Hide text</button>
+  </div>
+</header>
+
+<main>
+  <article id="note" aria-live="polite"><h2></h2><p></p><dl></dl></article>
+  <form id="dials">
+    <label id="kRow"><span>Kardashev scale</span><output id="kOut"></output><input id="k" type="range" min="0.73" max="1" step="0.002" value="1"><small id="kNote"></small></label>
+    <label id="sRow"><span id="sName">Sunlight</span><output id="sOut"></output><input id="s" type="range" min="0" max="24" step="0.05" value="12"></label>
+  </form>
+</main>
+<nav id="stops" aria-label="Places"></nav>
+
+<div id="load" role="status">
+  <strong>Type I</strong>
+  <span id="loadText">Loading the planet</span>
+  <i><b id="bar"></b></i>
+</div>
+<noscript>This model needs JavaScript and WebGL.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
