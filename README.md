@@ -2,6 +2,8 @@
 
 **Vey's six Nen types**: an interactive 3D animation for the browser. Pick a type and Vey, an original masked lamplighter, changes pose, expression, aura, colour world and ability to match its personality.
 
+**Live page:** <https://raycoding1-collab.github.io/Type-I/>
+
 | Type | Personality | Ability |
 | --- | --- | --- |
 | Enhancer | Simple and determined | Groundswell: a stomp that lifts the floor |
@@ -19,7 +21,7 @@ There is no build step, but the page uses JavaScript modules, so it needs a loca
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. Any static host works too, including GitHub Pages.
+Then open <http://localhost:8000>. Every path is relative, so any static host works too.
 
 ## Controls
 
