@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vey’s six Nen types</title>
+<meta name="claude:search" content="An interactive 3D animation of Vey, an original masked fighter, showing the six Nen types. Pick a type on a hexagon and the figure changes pose, expression, aura, colour world and ability; drag to turn, hold to charge, or play all six as a short film. Full-screen cel-shaded WebGL stage with flowing aura and giant kanji. Fan-made character viewer and aura type selector.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1 29 8.500v15L16 31 3 23.500v-15Z' fill='%23dd3a17'/%3E%3Cpath d='M8 15l6 2M24 15l-6 2' stroke='%23fff6ea' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Vey, a masked figure in an ivory coat, surrounded by aura. Drag to turn, hold to charge."></canvas>
+<header>
+  <h1>Vey’s six Nen types</h1>
+  <button type="button" id="play">Play all six</button>
+  <button type="button" id="sound" aria-pressed="false">Sound off</button>
+</header>
+<main id="panel">
+  <section id="info" aria-live="polite">
+    <h2 id="name">Enhancer</h2>
+    <p id="trait"></p>
+    <p id="who"></p>
+    <h3 id="power"></h3>
+    <p id="what"></p>
+    <button type="button" id="cast">Release</button>
+  </section>
+  <nav id="hex" aria-label="Nen types, with how well the current type can use each"><svg id="web" viewBox="0 0 300 300" aria-hidden="true"></svg></nav>
+</main>
+<footer>Nen comes from Hunter × Hunter by Yoshihiro Togashi. Vey and these abilities are original fan work.</footer>
+<div id="load"><h2>Vey is getting dressed</h2><div><i></i></div><p>Sculpting the figure on your device</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
