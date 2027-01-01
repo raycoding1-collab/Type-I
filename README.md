@@ -1,41 +1,39 @@
-# Type-I
+# Six fighters, six Nen types
 
-**Vey's six Nen types**: an interactive 3D animation for the browser. Pick a type and Vey, an original masked lamplighter, changes pose, expression, aura, colour world and ability to match its personality.
+An interactive film in the browser. Pick one of the six Nen types from *Hunter × Hunter* and meet the fighter who lives by it: their stance, their aura, and what it does when they let go.
 
-**Live page:** <https://raycoding1-collab.github.io/Type-I/>
+**See it: https://raycoding1-collab.github.io/Type-I/**
 
-| Type | Personality | Ability |
-| --- | --- | --- |
-| Enhancer | Simple and determined | Groundswell: a stomp that lifts the floor |
-| Transmuter | Whimsical, hard to pin down | Fickle Mercury: liquid metal, thorns, silk |
-| Emitter | Impatient, quick to flare | Return to Sender: nine sparks that circle back |
-| Conjurer | High-strung, exacting | The Ninth Lock: nine glass keys |
-| Manipulator | Logical, on their own clock | Paper Parliament: thirty-six folded birds |
-| Specialist | Independent, magnetic | Noon Eclipse: the room turns to its negative |
+Nen, its types and the water reading belong to Yoshihiro Togashi. The six fighters, their abilities and the hall are original fan work. Asset authors and licences are on the [credits page](credits.html).
 
-## Run it
+## Controls
 
-There is no build step, but the page uses JavaScript modules, so it needs a local server:
+| | |
+|---|---|
+| Choose a type | Click the dial, arrow keys, or 1 to 6 |
+| Release aura | Hold the glass, the fighter or Space, then let go. Longer holds hit harder |
+| Look around | Drag to turn, scroll or pinch to move closer |
+| Play the film | F, and Escape to stop |
+| Sound | M |
+
+## How it is made
+
+There is no build step and no external request: everything is served from this repository.
+
+- `js/cine/main.js` runs the loop, the camera and the quality tiers
+- `js/cine/director.js` holds every shot and beat, `fighters.js` every pose, face and line of text
+- `js/cine/actor.js` performs: inverse kinematics, springs, breath, blinks, gaze
+- `js/cine/matter.js` is skin, eyes, hair and cloth; `hall.js` the room and its wet floor
+- `js/cine/aura.js` is a small fluid simulation fed by the fighter's silhouette; `powers.js` the six abilities
+- `js/cine/lens.js` is focus, motion blur, glow, the black hole and the film grade
+- `js/cine/ui.js` and `glass.js` are the dial and the water
+
+The picture starts at a quality guessed from your graphics chip and steps down if frames run slow. Add `?q=0` (lightest) to `?q=3` (richest) to the address to set it yourself.
+
+## Run it locally
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. Every path is relative, so any static host works too.
-
-## Controls
-
-- Click a type on the hexagon, or press `1` to `6` (clockwise from the top)
-- Drag to turn, hold the stage or `Space` to charge, let go to release the ability
-- **Play all six** runs the short film; **Sound** turns on the synthesised audio
-
-## How it works
-
-- `js/sculpt.js`: distance functions turned into meshes with surface nets. There are no model files; Vey is sculpted when the page loads
-- `js/body.js`: anatomy, toon shading, automatic skinning, inverse kinematics, cloth
-- `js/aura.js`: the aura, a feedback simulation fed by Vey's silhouette, plus the backdrop and floor
-- `js/types.js`: poses, expressions, colours, aura flow and text for each type. Start here to change something
-- `js/powers.js`: the six abilities and the movement habits of each type
-- `js/main.js`: springs, choreography, camera, rendering, input
-
-Nen and its six types come from *Hunter x Hunter* by Yoshihiro Togashi. Vey and the abilities are original, and this is unofficial fan work. [three.js](https://threejs.org) is included under its MIT licence.
+Then open http://localhost:8000.

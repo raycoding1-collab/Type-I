@@ -2,45 +2,51 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Vey’s six Nen types</title>
-<meta name="description" content="An interactive 3D animation: pick one of the six Nen types and Vey, an original masked lamplighter, changes pose, expression, aura and ability to match.">
-<meta name="theme-color" content="#16131d">
+<title>Six fighters, six Nen types</title>
+<meta name="description" content="An interactive film in your browser. Pick one of the six Nen types and meet the fighter who lives by it: their stance, their aura and what it does when they let go.">
+<meta name="theme-color" content="#07090c">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Vey’s six Nen types">
-<meta property="og:description" content="Pick a type and Vey changes pose, aura, colour world and ability. Drag to turn, hold to charge, or play all six.">
+<meta property="og:title" content="Six fighters, six Nen types">
+<meta property="og:description" content="Pick a type, hold the glass, let go. Six original fighters, six auras, one drowned hall.">
 <meta property="og:url" content="https://raycoding1-collab.github.io/Type-I/">
 <meta property="og:image" content="https://raycoding1-collab.github.io/Type-I/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Vey, a masked figure in an ivory coat, with nine glass keys fanned out behind them">
+<meta property="og:image:alt" content="A monk floats above a wet stone floor beneath a black sun ringed with fire">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1 29 8.500v15L16 31 3 23.500v-15Z' fill='%23dd3a17'/%3E%3Cpath d='M8 15l6 2M24 15l-6 2' stroke='%23fff6ea' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1 29 8.500v15L16 31 3 23.500v-15Z' fill='%230b0e13' stroke='%23c9a867' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c9a867'/%3E%3Ccircle cx='17.500' cy='14.500' r='5' fill='%230b0e13'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/type/mincho-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
 <body>
-<canvas id="stage" aria-label="Vey, a masked figure in an ivory coat, surrounded by aura. Drag to turn, hold to charge."></canvas>
+<canvas id="stage" role="img" aria-label="A fighter in a ruined stone hall. Drag to turn, scroll to move closer, hold to build aura."></canvas>
 <header>
-  <h1>Vey’s six Nen types</h1>
-  <button type="button" id="play">Play all six</button>
-  <button type="button" id="sound" aria-pressed="false">Sound off</button>
+  <h1>Six fighters, six Nen types</h1>
+  <div class="tools">
+    <button type="button" id="play" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4.500v15l12-7.500Z"/><path class="halt" d="M6 6h12v12H6Z"/></svg><span>Play the film</span></button>
+    <button type="button" id="sound" aria-pressed="false" aria-label="Turn sound on"><em aria-hidden="true"><i></i><i></i><i></i><i></i></em><span>Sound off</span></button>
+  </div>
 </header>
-<main id="panel">
-  <section id="info" aria-live="polite">
-    <h2 id="name">Enhancer</h2>
-    <p id="trait"></p>
-    <p id="who"></p>
-    <h3 id="power"></h3>
-    <p id="what"></p>
-    <button type="button" id="cast">Release</button>
-  </section>
-  <nav id="hex" aria-label="Nen types, with how well the current type can use each"><svg id="web" viewBox="0 0 300 300" aria-hidden="true"></svg></nav>
-</main>
-<footer>Nen comes from Hunter × Hunter by Yoshihiro Togashi. Vey and these abilities are original fan work.</footer>
-<div id="load"><h2>Vey is getting dressed</h2><div><i></i></div><p>Sculpting the figure on your device</p></div>
-<script type="module" src="js/main.js"></script>
+<section id="info" aria-live="polite">
+  <p id="kanji" lang="ja" aria-hidden="true"></p>
+  <h2 id="name"></h2>
+  <p id="trait"></p>
+  <div class="about">
+    <div><h3 id="who"></h3><p id="line"></p></div>
+    <div><h3 id="power"></h3><p id="what"></p></div>
+  </div>
+</section>
+<nav id="dial" aria-label="Nen types">
+  <svg id="web" viewBox="-212 -212 424 424" aria-hidden="true"></svg>
+  <button type="button" id="cast" aria-describedby="water"><canvas id="glass" aria-hidden="true"></canvas><span class="vh">Release aura</span></button>
+  <p id="water"></p>
+</nav>
+<ol id="reel" inert></ol>
+<footer>Nen comes from Hunter × Hunter by Yoshihiro Togashi. These six fighters and their abilities are original fan work. <a href="credits.html">Credits</a></footer>
+<div id="load"><svg viewBox="-60 -60 120 120" aria-hidden="true"><path d="M0-50 43.300-25v50L0 50-43.300 25v-50Z"/><path class="on" pathLength="1" d="M0-50 43.300-25v50L0 50-43.300 25v-50Z"/></svg><p>Opening the hall</p></div>
+<noscript><p style="position:fixed;inset:auto 0 30%;text-align:center;z-index:10">This page is an interactive film and needs JavaScript.</p></noscript>
+<script type="module" src="js/cine/main.js"></script>
 </body>
 </html>

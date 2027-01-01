@@ -1,0 +1,7 @@
+@font-face { font-family: "Shippori Mincho B1"; font-weight: 800; src: url(../assets/type/mincho-800.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 500; src: url(../assets/type/gothic-500.woff2) format("woff2"); font-display: swap; }
+html { background: #07090c; color-scheme: dark; } body { margin: 0; font: 500 16px/1.6 "Zen Kaku Gothic New", system-ui, sans-serif; color: #d6d0c4; }
+main { max-width: 660px; margin: 0 auto; padding: 40px 20px 96px; } a { color: #c9a867; text-underline-offset: 3px; } :focus-visible { outline: 2px solid #c9a867; outline-offset: 4px; }
+h1, h2, h3 { font-family: "Shippori Mincho B1", serif; font-weight: 800; color: #efe8da; line-height: 1.2; } h1 { font-size: 56px; letter-spacing: -.02em; margin: 24px 0 20px; } h2 { font-size: 27px; margin: 52px 0 10px; } h3 { font-size: 18px; margin: 28px 0 8px; } p { margin: 0 0 12px; text-wrap: pretty; }
+dl { margin: 0; display: grid; grid-template-columns: 9.5em 1fr; } dt, dd { margin: 0; padding: 8px 0; border-top: 1px solid #ffffff1c; } dt { color: #efe8da; }
+@media (max-width: 480px) { dl { grid-template-columns: 1fr; } dd { border: 0; padding-top: 0; } h1 { font-size: 44px; } }

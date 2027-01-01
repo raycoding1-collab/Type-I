@@ -5,6 +5,8 @@ export class Sound {
   toggle() {
     if (!this.a) {
       const a = this.a = new (window.AudioContext || window.webkitAudioContext)(); this.out = a.createGain(); this.out.gain.value = 0; const c = a.createDynamicsCompressor(); this.out.connect(c).connect(a.destination);
+      // a stone hall: three seconds of decaying noise, darker as it fades
+      const len = Math.round(a.sampleRate * 3), ir = a.createBuffer(2, len, a.sampleRate); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let y = 0; for (let i = 0; i < len; i++) { const x = i / len; y += (Math.random() * 2 - 1 - y) * (0.7 - 0.62 * x); d[i] = y * Math.pow(1 - x, 3.2) * (i < 900 ? i / 900 : 1); } } const v = a.createConvolver(), wet = a.createGain(); v.buffer = ir; wet.gain.value = 0.55; this.out.connect(v).connect(wet).connect(c);
       const n = this.noise = a.createBuffer(1, a.sampleRate * 2, a.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       this.f = a.createBiquadFilter(); this.f.type = 'lowpass'; this.f.frequency.value = 260; this.g = a.createGain(); this.g.gain.value = 0.13; this.f.connect(this.g).connect(this.out);
       this.o = [0, 1, 2].map((i) => { const o = a.createOscillator(); o.detune.value = [0, 7, -5][i]; o.connect(this.f); o.start(); return o; });
@@ -18,8 +20,9 @@ export class Sound {
   tone(from, to, len, vol, type = 'sine', at = 0) { if (!this.on) return; const a = this.a, t = a.currentTime + at, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + len); o.connect(g).connect(this.out); o.start(t); o.stop(t + len); }
   gather() { this.sweep(300, 2600, 0.26, 0.16); }
   burst() { this.tone(150, 34, 0.7, 0.9); this.sweep(5200, 180, 0.9, 0.5, 'lowpass'); }
+  click(n) { this.tone(1700 + n * 90, 1500 + n * 90, 0.08, 0.22, 'triangle'); this.tone(220 + n * 12, 110, 0.07, 0.34, 'square', 0.015); }
   release(k) {
     [() => { this.tone(110, 28, 1.1, 1); this.sweep(900, 60, 1.2, 0.8, 'lowpass'); }, () => [660, 880, 740, 1180].forEach((f, i) => this.tone(f, f * 1.5, 0.35, 0.16, 'sine', i * 0.09)), () => { for (let i = 0; i < 8; i++) this.tone(900, 140, 0.2, 0.25, 'square', i * 0.16); },
-      () => { for (let i = 0; i < 9; i++) { this.tone(1900 + i * 70, 1700 + i * 70, 0.09, 0.2, 'triangle', 0.25 + i * 0.12); this.tone(240, 120, 0.06, 0.3, 'square', 0.27 + i * 0.12); } }, () => { for (let i = 0; i < 14; i++) this.sweep(1800 + 300 * (i % 4), 700, 0.5 + i * 0.05, 0.05); this.tone(392, 392, 1.2, 0.14, 'triangle'); this.tone(494, 494, 1.2, 0.12, 'triangle', 0.1); }, () => { this.tone(40, 62, 2.4, 0.9); this.tone(820, 205, 2.2, 0.12, 'sawtooth'); this.sweep(200, 5000, 1.1, 0.25); }][k]();
+      () => { this.tone(98, 65, 1.6, 0.5, 'triangle'); this.sweep(3200, 400, 1.1, 0.22); }, () => { for (let i = 0; i < 14; i++) this.sweep(1800 + 300 * (i % 4), 700, 0.5 + i * 0.05, 0.05); this.tone(392, 392, 1.2, 0.14, 'triangle'); this.tone(494, 494, 1.2, 0.12, 'triangle', 0.1); }, () => { this.tone(40, 62, 2.4, 0.9); this.tone(820, 205, 2.2, 0.12, 'sawtooth'); this.sweep(200, 5000, 1.1, 0.25); }][k]();
   }
 }
