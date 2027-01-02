@@ -93,8 +93,8 @@ export class Hall {
   lights() {
     const S = this.scene, spot = (c, i, d, a, p) => { const l = new THREE.SpotLight(c, i, d, a, p, 2); S.add(l, l.target); return l; };
     this.moon = spot('#a9c4ff', 2600, 34, 0.6, 0.7); this.moon.position.set(0, 15, 0); this.moon.target.position.set(0, 0, 0.001);
-    this.key = spot('#ffe3c4', 62, 14, 0.42, 0.8); const k = this.key; k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.bias = -0.0005; k.shadow.normalBias = 0.012; k.shadow.radius = 4; k.shadow.camera.near = 1.2; k.shadow.camera.far = 9;
-    this.rim = spot('#9dbfff', 90, 12, 0.5, 0.8); const q = this.rim; q.castShadow = true; q.shadow.mapSize.set(1024, 1024); q.shadow.bias = -0.0006; q.shadow.normalBias = 0.014; q.shadow.radius = 3; q.shadow.camera.near = 0.8; q.shadow.camera.far = 7; // light from behind must not shine through a head
+    this.key = spot('#ffe3c4', 62, 14, 0.42, 0.8); const k = this.key; k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.bias = 0; k.shadow.normalBias = 0.003; k.shadow.camera.near = 1; k.shadow.camera.far = 9;
+    this.rim = spot('#9dbfff', 90, 12, 0.5, 0.8); const q = this.rim; q.castShadow = true; q.shadow.mapSize.set(1024, 1024); q.shadow.bias = 0; q.shadow.normalBias = 0.008; q.shadow.camera.near = 1; q.shadow.camera.far = 9; // light from behind must not shine through a head
     this.glow = new THREE.PointLight('#fff', 0, 9, 1.8); this.fx = new THREE.PointLight('#fff', 0, 9, 1.8); S.add(this.glow, this.fx, this.sky = new THREE.HemisphereLight('#6f8fc4', '#1a1612', 0.35));
   }
   // Seat k is lit; the chart shows what it can lend to the others

@@ -2,6 +2,7 @@
 // Space is the performer's own: +z forward, +x their left, floor at 0, written for someone 1.7 m tall and scaled to fit.
 import * as THREE from 'three';
 import * as M from './matter.js';
+import { ribbon, tube, follow } from './strands.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2;
@@ -30,7 +31,7 @@ export class Actor {
     gltf.scene.traverse((o) => { if (o.isBone) this.b[o.name] = o; });
     const swap = []; gltf.scene.traverse((o) => { if (o.isSkinnedMesh) swap.push(o); }); swap.forEach((o) => this.dress(o));
     // Rest data, in root space
-    this.r = {}; this.w = {}; this.p = {};
+    this.r = {}; this.w = {}; this.p = {}; this.headInv = this.b.head.matrixWorld.clone().invert();
     for (const [n, b] of Object.entries(this.b)) { const q = Q(), p = V(), s = V(); b.matrixWorld.decompose(p, q, s); this.r[n] = { q, p, l: b.position.clone().multiply(b.parent.getWorldScale(V())), par: b.parent.isBone ? b.parent.name : null }; this.w[n] = q.clone(); this.p[n] = p.clone(); }
     const r = this.r, P = (n) => r[n].p;
     this.h = P('head').y / 1.535; this.ankle = (P('foot_l').y + P('foot_r').y) / 2;
@@ -61,14 +62,34 @@ export class Actor {
     if (/high-poly/.test(n)) {
       const g = o.geometry.attributes.position, mid = [V(), V()], cnt = [0, 0], far = [0, 0]; for (let i = 0; i < g.count; i++) { const v = V().fromBufferAttribute(g, i), w = v.x * deq.w + deq.x > 0 ? 0 : 1; mid[w].add(v); cnt[w]++; } mid.forEach((v, i) => v.divideScalar(cnt[i]));
       const u = this.gaze = { uEyeL: { value: mid[0] }, uEyeR: { value: mid[1] }, uGaze: { value: new THREE.Vector2() }, uMid: { value: -deq.x / deq.w } };
-      const wet = o.clone(); wet.material = M.cornea(m.map, u); wet.castShadow = false; wet.frustumCulled = false; wet.renderOrder = 2; o.material = M.eye(m.map, u); o.parent.add(wet); wet.bind(o.skeleton, o.bindMatrix); this.meshes.push(o); o.castShadow = false; return;
+      const wet = o.clone(); wet.material = M.cornea(m.map, u); wet.castShadow = false; wet.frustumCulled = false; wet.renderOrder = 2; o.material = M.eye(m.map, u, c.iris); o.parent.add(wet); wet.bind(o.skeleton, o.bindMatrix); this.meshes.push(o); o.castShadow = false; return;
     }
-    if (/eyebrow/.test(n)) { o.material = M.lash(m.map, c.brow || '#1a100b'); o.castShadow = false; o.renderOrder = 1; } else if (/eyelash/.test(n)) { o.material = M.lash(m.map, '#0c0705'); o.castShadow = false; o.renderOrder = 3; }
+    if (/eyebrow/.test(n)) { o.userData.brow = 1; o.material = M.lash(m.map, c.brow || '#1a100b'); o.castShadow = false; o.renderOrder = 1; } else if (/eyelash/.test(n)) { o.material = M.lash(m.map, '#0c0705'); o.castShadow = false; o.renderOrder = 3; }
     else if (/teeth/.test(n)) o.material = M.teeth(m.map);
-    else if (/hair/.test(k + m.name)) { const g = o.geometry, n = g.attributes.position.count; g.setAttribute('edge', g.attributes.color || new THREE.BufferAttribute(new Float32Array(n * 4).fill(1), 4)); g.deleteAttribute('color'); o.material = M.hair(m.map, { ...c.hair, deq, soft: this.softness(c.hair?.soft) }); }
+    else if (/hair/.test(k + m.name)) { o.userData.shell = 1; const g = o.geometry, n = g.attributes.position.count; g.setAttribute('edge', g.attributes.color || new THREE.BufferAttribute(new Float32Array(n * 4).fill(1), 4)); g.deleteAttribute('color'); o.material = M.hair(m.map, { ...c.hair, deq, soft: this.softness(c.hair?.soft) }); }
     else if (k.startsWith('wear')) { o.material = M.cloth(m.map, m.normalMap, { ...c[k], deq, soft: this.softness(c[k].soft) }); if (c[k].soft) o.customDepthMaterial = M.clothDepth({ deq, soft: this.soft[this.soft.length - 1] }); }
-    else { const g = o.geometry, col = g.attributes.color; g.setAttribute('scalp', col || new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4)); if (col) g.deleteAttribute('color'); o.material = M.skin(m.map, c.skin); this.skinMesh = o; }
+    else { const g = o.geometry, col = g.attributes.color; g.setAttribute('scalp', col || new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4)); if (col) g.deleteAttribute('color'); o.material = M.skin(m.map, c.skin); if (!this.skinMesh || g.attributes.position.count > this.skinMesh.geometry.attributes.position.count) { this.skinMesh = o; this.deq = deq; } }
     this.meshes.push(o);
+  }
+  // Real strands, once they have arrived: they hang from the skull, and what grows on the face moves with the face
+  groom(h, { share = 1, sub = 2, fine = true } = {}) {
+    const c = this.spec.mat.strand || {}, deq0 = this.deq, base = new THREE.Group(), mid = new THREE.Vector3(...h.mid), one = new THREE.Vector4(0, 0, 0, 1), skin = this.skinMesh, e = new THREE.Matrix4().multiplyMatrices(skin.skeleton.bones[0].matrixWorld, skin.skeleton.boneInverses[0]).elements; base.matrixAutoUpdate = false; base.matrix.copy(this.headInv); this.strands = [];
+    for (const g of h.groups) {
+      if (g.name === 'seed') { this.sow(g, deq0); continue; } const face = !!g.face; if (g.name === 'down' && !fine) continue; const o = { mid, wide: g.w / (face || g.tube ? 1 : Math.sqrt(share)), tip: face ? 1 : 0, tube: g.tube, ...c, ...(c[g.name] || {}), deq: one }; const sf = c.soft && !face && !g.tube ? this.softness(c.soft) : null; if (sf) o.soft = sf; else delete o.soft;
+      const G = g.tube ? tube(g, fine ? 8 : 5) : ribbon(g, face ? Math.max(share, 0.7) : share, g.k > 5 ? sub : g.name === 'brow' ? 2 : 1), m = new THREE.Mesh(G, M.strand(o)); m.name = 'strand_' + g.name; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = !!g.tube; if (g.tube) m.customDepthMaterial = M.strandDepth(m.material, o); else if (!face && g.name !== 'crop' && g.name !== 'edge' && !c.crop) { // a third of the hairs, drawn thicker, throw the shadow for all
+        const k = new THREE.Mesh(ribbon(g, share * 0.34, 1), this.blank ||= new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); k.customDepthMaterial = M.strandDepth(m.material, o); k.castShadow = true; k.frustumCulled = false; k.name = 'shade_' + g.name; base.add(k); this.meshes.push(k); }
+      if (face && skin.morphTargetDictionary) { const d = follow(G, skin, this.deq, Object.keys(skin.morphTargetDictionary)); m.updateMorphTargets(); m.morphTargetDictionary = d; this.morphs.push(m); }
+      if (!g.tube) { const I = G.index.count / G.userData.n; m.userData.lod = [G.userData.n, I, o.wide, face ? 0.10 : 0.07]; }
+      base.add(m); this.strands.push(m); this.meshes.push(m);
+    }
+    this.b.head.add(base); this.hairRoot = base; for (const m of this.meshes) { if (m.userData.shell) { if (c.shell === 0) m.visible = false; else m.material.userData.under.value = 1; } if (m.userData.brow) m.visible = false; } if (this.skinMesh && c.stub !== undefined) this.skinMesh.material.userData.stub.value = c.stub; return this.strands;
+  }
+  // From further off, fewer and thicker strands: a hair thinner than a pixel would only fade away. px: the size of a pixel, in metres, at the head
+  lod(px) { for (const m of this.strands || []) { const L = m.userData.lod; if (!L) continue; const f = Math.max(L[3], Math.min(1, L[2] / (0.31 * px))), n = Math.ceil(L[0] * f); m.geometry.setDrawRange(0, n * L[1]); m.material.userData.u.uWide.value = L[2] / f; if (/down/.test(m.name)) m.visible = f > 0.06 && L[2] / px > 0.045; } }
+  // The scalp darkens where hair is rooted, and nowhere else
+  sow(g, d) {
+    const A = this.skinMesh.geometry.attributes, p = A.position, sc = A.scalp, P = g.P, cell = 0.008, grid = new Map(), key = (x, y, z) => Math.round(x / cell) * 73856093 ^ Math.round(y / cell) * 19349663 ^ Math.round(z / cell) * 83492791; let y0 = 9; for (let i = 0; i < g.n; i++) { const o = i * g.k * 3, k = key(P[o], P[o + 1], P[o + 2]); y0 = Math.min(y0, P[o + 1]); (grid.get(k) || grid.set(k, []).get(k)).push(o); }
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i) * d.w + d.x, y = p.getY(i) * d.w + d.y, z = p.getZ(i) * d.w + d.z; let s = 0; if (y > y0 - 0.02) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const o of grid.get(key(x + a * cell, y + b * cell, z + c * cell)) || []) { const q = 1 - ((P[o] - x) ** 2 + (P[o + 1] - y) ** 2 + (P[o + 2] - z) ** 2) / 6.4e-5; if (q > 0) s += q; } sc.setX(i, Math.min(1, s / 9) * (g.seed ?? 1)); } sc.needsUpdate = true; this.skinMesh.material.userData.rooted.value = 1;
   }
   softness(s) { const u = { uSoft: { value: new THREE.Vector4(...(s || [0, 0, 0, 0])) }, uWind: { value: V() }, uSwing: { value: V() }, uGust: { value: 0 } }; this.soft.push(u); return u; }
 

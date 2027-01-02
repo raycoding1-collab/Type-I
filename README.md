@@ -25,6 +25,7 @@ There is no build step and no external request: everything is served from this r
 - `js/cine/main.js` runs the loop, the camera and the quality tiers
 - `js/cine/director.js` holds every shot and beat, `fighters.js` every pose, face and line of text
 - `js/cine/actor.js` performs: inverse kinematics, springs, breath, blinks, gaze
+- `js/cine/strands.js` reads the hair: 26,000 to 45,000 single strands a head, grown in Blender and stored in `assets/cast/*.bin`
 - `js/cine/matter.js` is skin, eyes, hair and cloth; `hall.js` the room and its wet floor
 - `js/cine/aura.js` is a small fluid simulation fed by the fighter's silhouette; `powers.js` the six abilities
 - `js/cine/lens.js` is super-resolution, contact shadows, focus, motion blur, glow, the black hole and the film grade
