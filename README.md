@@ -1,6 +1,6 @@
 # Six fighters, six Nen types
 
-An interactive film in the browser. Pick one of the six Nen types from *Hunter × Hunter* and meet the fighter who lives by it: their stance, their aura, and what it does when they let go.
+An interactive film in the browser, drawn like an anime. Pick one of the six Nen types from *Hunter × Hunter* and meet the fighter who lives by it: their stance, their aura, and what it does when they let go.
 
 **See it: https://raycoding1-collab.github.io/Type-I/**
 
@@ -24,11 +24,11 @@ There is no build step and no external request: everything is served from this r
 
 - `js/cine/main.js` runs the loop, the camera and the quality tiers
 - `js/cine/director.js` holds every shot and beat, `fighters.js` every pose, face and line of text
-- `js/cine/actor.js` performs: inverse kinematics, springs, breath, blinks, gaze
-- `js/cine/strands.js` reads the hair: 26,000 to 45,000 single strands a head, grown in Blender and stored in `assets/cast/*.bin`
-- `js/cine/matter.js` is skin, eyes, hair and cloth; `hall.js` the room and its wet floor
+- `js/cine/actor.js` performs: inverse kinematics, springs, breath, blinks, gaze. During an ability it moves on twos, twelve drawings a second
+- `js/cine/ink.js` draws them like anime: one hard step from light to shadow, an ink line around every shape, and a face that is drawn fresh each frame from a few numbers
+- `js/cine/hall.js` is the room and its wet floor; `matter.js` what every surface in it shares
 - `js/cine/aura.js` is a small fluid simulation fed by the fighter's silhouette; `powers.js` the six abilities
-- `js/cine/lens.js` is super-resolution, contact shadows, focus, motion blur, glow, the black hole and the film grade
+- `js/cine/lens.js` is super-resolution, contact shadows, focus, motion blur, glow, the black hole, impact frames, speed lines and the film grade
 - `js/cine/ui.js` and `glass.js` are the dial and the water
 
 The picture starts at a quality guessed from your graphics chip, steps down if frames run slow, and steps up when there is room to spare. Add `?q=0` (lightest) to `?q=3` (richest) to the address to set it yourself.
