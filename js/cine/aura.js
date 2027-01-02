@@ -41,7 +41,9 @@ export class Aura {
   // Stand the sheet up at the fighter, facing the lens, and photograph the fighter onto it
   aim(at, lens, size = 1) {
     const c = this.centre = at.clone(), w = SHEET.w * size, h = SHEET.h * size; const d = new THREE.Vector3(lens.position.x - c.x, 0, lens.position.z - c.z); this.near = d.length(); d.normalize(); const yaw = Math.atan2(d.x, d.z);
-    this.right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)); this.low = c.clone().addScaledVector(this.right, -w / 2); this.low.y += SHEET.y * size; this.dim = [w, h]; this.group.position.set(c.x, c.y + SHEET.y * size + h / 2, c.z); this.group.rotation.y = yaw; this.back.scale.set(w, h, 1); this.front.scale.set(w, h, 1); this.back.position.z = 0;
+    this.right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)); this.low = c.clone().addScaledVector(this.right, -w / 2); this.low.y += SHEET.y * size; this.dim = [w, h]; this.group.position.set(c.x, c.y + SHEET.y * size + h / 2, c.z); this.group.rotation.y = yaw; this.back.scale.set(w, h, 1); this.front.scale.set(w, h, 1);
+    // Burn behind the body, never through it: slide the sheet back along the line of sight, so it still lands on the same part of the picture
+    const gap = 0.5 * size, far = (this.near + gap) / this.near; this.back.scale.multiplyScalar(far); this.back.position.set(0, (c.y + SHEET.y * size + h / 2 - lens.position.y) * (far - 1), -gap);
     const m = this.maskCam, n = 0.1, k = n / Math.max(this.near, 0.3), b = this.group.position.y - h / 2 - lens.position.y, q = this.right.dot(lens.position.clone().sub(c)); m.position.copy(lens.position); m.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw); m.projectionMatrix.makePerspective((-w / 2 - q) * k, (w / 2 - q) * k, (b + h) * k, b * k, n, 40); m.projectionMatrixInverse.copy(m.projectionMatrix).invert(); m.updateMatrixWorld(true);
   }
   // screen → sheet, for the heat shimmer

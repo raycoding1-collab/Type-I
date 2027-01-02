@@ -29,14 +29,14 @@ const SOFT_HEAD = `uniform vec4 uSoft,uDeq; uniform vec3 uWind,uSwing; uniform f
 const SOFT_BODY = 'transformed += drift(position*uDeq.w+uDeq.xyz);';
 const softer = (s, o) => { if (!o.soft) return; Object.assign(s.uniforms, { uTime: shared.uTime, uDeq: { value: o.deq } }, o.soft); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${SOFT_HEAD}`).replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${SOFT_BODY}`); };
 const gazing = (s, u) => { if (!u) return; Object.assign(s.uniforms, u); const R = 'bool lf = position.x>uMid; vec3 ec = lf?uEyeL:uEyeR; float ca=cos(uGaze.x),sa=sin(uGaze.x),cb=cos(uGaze.y),sb=sin(uGaze.y); mat3 er = mat3(ca,0.,-sa, 0.,1.,0., sa,0.,ca)*mat3(1.,0.,0., 0.,cb,sb, 0.,-sb,cb);';
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uEyeL,uEyeR; uniform vec2 uGaze; uniform float uMid;').replace('#include <beginnormal_vertex>', `${R}\n#include <beginnormal_vertex>\nobjectNormal = er*objectNormal;`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = er*(transformed-ec)+ec;'); };
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uEyeL,uEyeR; uniform vec2 uGaze; uniform float uMid; varying vec3 vEy;').replace('#include <beginnormal_vertex>', `${R}\n#include <beginnormal_vertex>\nobjectNormal = er*objectNormal; vEy = objectNormal;`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = er*(transformed-ec)+ec;'); };
 export const clothDepth = (o) => { const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); m.onBeforeCompile = (s) => softer(s, o); m.customProgramCacheKey = () => 'clothDepth'; return m; };
 
-function patch(m, key, { head = '', map = '', normal = '', rough = '', light = '', final = '', uniforms = {}, soft = {}, gaze = null }) {
+function patch(m, key, { head = '', map = '', normal = '', rough = '', light = '', final = '', uniforms = {}, soft = {}, gaze = null, vhead = '', vbody = '' }) {
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, shared, uniforms); softer(s, soft); gazing(s, gaze);
+    Object.assign(s.uniforms, shared, uniforms); softer(s, soft); gazing(s, gaze); if (vhead) s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${vhead}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${vbody}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform float uTime,uAuraPow; uniform vec3 uAura,uAuraDir;\n${head}`)
+      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>\nuniform float uTime,uAuraPow; uniform vec3 uAura,uAuraDir;\n${head}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${map}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${rough}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${normal}`)
@@ -49,25 +49,37 @@ function patch(m, key, { head = '', map = '', normal = '', rough = '', light = '
 export function skin(map, o = {}) {
   const m = new THREE.MeshPhysicalMaterial({ map, roughness: o.rough ?? 0.52, metalness: 0, specularIntensity: 0.75, clearcoat: o.oil ?? 0.16, clearcoatRoughness: 0.34, sheen: 0.25, sheenRoughness: 0.5, sheenColor: new THREE.Color(o.fuzz ?? '#8a5a48') });
   return patch(m, 'skin', {
-    uniforms: { tPores: { value: pores }, uPore: { value: o.pore ?? 1 }, uTone: { value: new THREE.Color(o.tone ?? '#ffffff') }, uBleed: { value: new THREE.Color(o.bleed ?? '#ff5a38') } },
-    head: 'uniform sampler2D tPores; uniform float uPore; uniform vec3 uTone,uBleed; vec4 gPore;',
+    uniforms: { tPores: { value: pores }, uPore: { value: o.pore ?? 1 }, uRelief: { value: o.relief ?? 1 }, uStub: { value: o.stub ?? 1 }, uRoot: { value: new THREE.Color(o.root ?? '#1a120e') }, uTone: { value: new THREE.Color(o.tone ?? '#ffffff') }, uBleed: { value: new THREE.Color(o.bleed ?? '#ff5a38') } },
+    vhead: 'attribute vec4 scalp; varying float vScalp;', vbody: 'vScalp = scalp.r;',
+    head: `uniform sampler2D tPores; uniform float uPore,uRelief,uStub; uniform vec3 uTone,uBleed,uRoot; varying float vScalp; vec4 gPore; vec3 gSoft; float gFol;
+      // The painted skin already knows where its lines and pits are: what is darker than its surroundings lies deeper
+      float pit(vec2 u,float l){ const vec3 k=vec3(.35,.55,.10); return dot(textureLod(map,u,l).rgb,k)-dot(textureLod(map,u,l+3.2).rgb,k); }`,
     map: `gPore = texture2D(tPores, vMapUv*34.); vec4 p2 = texture2D(tPores, vMapUv*11.+.37); diffuseColor.rgb *= uTone;
-      float lum = dot(diffuseColor.rgb, vec3(.3,.59,.11)); diffuseColor.rgb = mix(vec3(lum), diffuseColor.rgb, .84); diffuseColor.rgb *= mix(1., .80+.24*gPore.a, .7*uPore); diffuseColor.rgb *= .95+.10*p2.a;`,
+      float lum = dot(diffuseColor.rgb, vec3(.3,.59,.11)); diffuseColor.rgb = mix(vec3(lum), diffuseColor.rgb, .84); diffuseColor.rgb *= mix(1., .80+.24*gPore.a, .7*uPore); diffuseColor.rgb *= .95+.10*p2.a;
+      gFol = 0.; if (vScalp>.01) { vec2 hu=vec2(vMapUv.y*820.+sin(vMapUv.x*70.)*1.5, vMapUv.x*64.); hu.y+=fract(sin(floor(hu.x)*91.7)*43758.5); vec2 hc=floor(hu); float hr=fract(sin(dot(hc,vec2(12.9,78.2)))*43758.5), hw=abs(fract(hu.x)-.5)*2.; float st=smoothstep(.95,.35,hw)*step(hr,vScalp*1.1)*smoothstep(0.,.3,fract(hu.y))*smoothstep(1.,.55,fract(hu.y)); float fa=clamp(fwidth(hu.x)*1.2-.4,0.,1.); gFol=max(mix(st,vScalp*.75,fa)*uStub, smoothstep(.25,1.,vScalp)*.8*uStub); diffuseColor.rgb = mix(diffuseColor.rgb, uRoot, gFol*.74); }`,
     rough: 'roughnessFactor = clamp(roughnessFactor + (.5-gPore.a)*.20*uPore + (p2.a-.5)*.14, .24, .95);',
-    normal: `{ vec2 pn = (gPore.xy*2.-1.)*.42 + (p2.xy*2.-1.)*.30; pn *= uPore*smoothstep(3.4,.5,length(vViewPosition)); vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vMapUv), s1=dFdy(vMapUv);
-      vec3 q1p=cross(q1,normal), q0p=cross(normal,q0); vec3 Tt=q1p*s0.x+q0p*s1.x, Bt=q1p*s0.y+q0p*s1.y; float dt=max(dot(Tt,Tt),dot(Bt,Bt)); float sc=dt==0.?0.:inversesqrt(dt); normal=normalize(normal + (Tt*pn.x+Bt*pn.y)*sc); }`,
+    normal: `gSoft = normal; { vec2 pn = (gPore.xy*2.-1.)*.42 + (p2.xy*2.-1.)*.30; vec2 ts = vec2(textureSize(map,0)); vec2 du = fwidth(vMapUv)*ts; float lo = max(0., log2(max(du.x,du.y))), ee = exp2(lo)*1.1/ts.x; float h0 = pit(vMapUv,lo); vec2 gr = vec2(pit(vMapUv+vec2(ee,0.),lo)-h0, pit(vMapUv+vec2(0.,ee),lo)-h0); vec2 rl = clamp(gr*-9., -.75, .75)*uRelief*smoothstep(3.2,1.2,lo)*(1.-vScalp); pn *= uPore*smoothstep(3.4,.5,length(vViewPosition)); vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vMapUv), s1=dFdy(vMapUv);
+      vec3 q1p=cross(q1,normal), q0p=cross(normal,q0); vec3 Tt=q1p*s0.x+q0p*s1.x, Bt=q1p*s0.y+q0p*s1.y; float dt=max(dot(Tt,Tt),dot(Bt,Bt)); float sc=dt==0.?0.:inversesqrt(dt); pn += rl; normal=normalize(normal + (Tt*pn.x+Bt*pn.y)*sc); }`,
     // Subsurface: red light travels furthest, so the terminator softens and warms
-    light: `float ndl = dot(geometryNormal, directLight.direction); vec3 wr = vec3(.17,.085,.06); vec3 sd = clamp((ndl+wr)/((1.+wr)*(1.+wr)),0.,1.); vec3 irradiance = mix(vec3(dotNL), sd, .62) * directLight.color;`,
+    light: `float nd0 = dot(geometryNormal, directLight.direction), nds = dot(gSoft, directLight.direction); vec3 ndl = mix(vec3(nd0), vec3(nds), vec3(.72,.40,.22)); vec3 wr = vec3(.17,.085,.06); vec3 sd = clamp((ndl+wr)/((1.+wr)*(1.+wr)),0.,1.); vec3 irradiance = mix(max(ndl,0.), sd, .62) * directLight.color;`,
     final: `outgoingLight += uBleed*diffuseColor.rgb*uAura*uAuraPow*pow(1.-saturate(dot(normal,av)),1.5)*.55; outgoingLight = min(outgoingLight, vec3(1.7));`,
   });
 }
 
+// A 2/2 twill, one thread over the next. rgb = normal, a = height
+export const twill = canvasTex(128, (d, n) => { const h = new Float32Array(n * n), T = 16; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n * T, v = y / n * T, i = Math.floor(u), j = Math.floor(v), a = Math.sin((u - i) * Math.PI), b = Math.sin((v - j) * Math.PI), over = ((i + j) & 3) < 2; h[y * n + x] = (over ? a * 0.9 + 0.1 * b : b * 0.72 + 0.05 * a) * (0.93 + 0.07 * Math.sin(i * 7.3 + j * 3.1)); } for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const g = (i, j) => h[((j + n) % n) * n + (i + n) % n], k = (y * n + x) * 4, dx = g(x - 1, y) - g(x + 1, y), dy = g(x, y - 1) - g(x, y + 1), l = Math.hypot(dx, dy, 1); d[k] = 127.5 + 127.5 * dx / l; d[k + 1] = 127.5 + 127.5 * dy / l; d[k + 2] = 127.5 + 127.5 / l; d[k + 3] = 255 * g(x, y); } });
+
 export function cloth(map, normalMap, o = {}) {
   const m = new THREE.MeshPhysicalMaterial({ map, normalMap, normalScale: new THREE.Vector2(o.bump ?? 1, o.bump ?? 1), roughness: o.rough ?? 0.86, metalness: o.metal ?? 0, sheen: o.sheen ?? 0.6, sheenRoughness: 0.55, sheenColor: new THREE.Color(o.sheenColor ?? '#6a645c'), side: THREE.DoubleSide, clearcoat: o.coat ?? 0, clearcoatRoughness: 0.4 });
   return patch(m, 'cloth', { soft: o,
-    uniforms: { uTint: { value: new THREE.Color(o.tint ?? '#ffffff') }, uSat: { value: o.sat ?? 1 }, uGain: { value: o.gain ?? 1 }, uLift: { value: o.lift ?? 0 } },
-    head: 'uniform vec3 uTint; uniform float uSat,uGain,uLift;',
-    map: 'float cl = dot(diffuseColor.rgb, vec3(.3,.59,.11)); diffuseColor.rgb = (mix(vec3(cl), diffuseColor.rgb, uSat)*uGain+uLift)*uTint; if (!gl_FrontFacing) diffuseColor.rgb *= .16;',
+    uniforms: { uTint: { value: new THREE.Color(o.tint ?? '#ffffff') }, uSat: { value: o.sat ?? 1 }, uGain: { value: o.gain ?? 1 }, uLift: { value: o.lift ?? 0 }, tTwill: { value: twill }, uWeave: { value: o.weave ?? 70 }, uThread: { value: o.thread ?? 0.5 }, uFold: { value: o.fold ?? 0 }, uDq: { value: o.deq } },
+    vhead: 'varying vec3 vRest; uniform vec4 uDq;', vbody: 'vRest = position*uDq.w+uDq.xyz;',
+    head: `uniform vec3 uTint; uniform float uSat,uGain,uLift,uWeave,uThread,uFold; uniform sampler2D tTwill; varying vec3 vRest; vec4 gTw; float gNear;
+      float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); } float n31(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
+      float crease(vec3 p){ vec3 q=p*vec3(5.,8.5,5.); q+=2.1*vec3(n31(p*4.3),n31(p*4.3+9.),n31(p*4.3+21.)); float a=1.-abs(2.*n31(q)-1.), b=1.-abs(2.*n31(q*2.1+5.)-1.); return a*a*.72+b*b*.28; }`,
+    normal: `{ vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); if (uFold>0.) { float hh=crease(vRest)*uFold; vec3 r1=cross(q1,normal), r2=cross(normal,q0); float dd=dot(q0,r1); vec3 gr=sign(dd)*(dFdx(hh)*r1+dFdy(hh)*r2); vec3 nn=normalize(abs(dd)*normal-gr*faceDirection); if (abs(dd)>1e-9) normal=nn; }
+      if (gNear>0.) { vec2 s0=dFdx(vMapUv), s1=dFdy(vMapUv); vec3 a1=cross(q1,normal), a0=cross(normal,q0); vec3 Tt=a1*s0.x+a0*s1.x, Bt=a1*s0.y+a0*s1.y; float dt=max(dot(Tt,Tt),dot(Bt,Bt)); normal=normalize(normal+(Tt*(gTw.x*2.-1.)+Bt*(gTw.y*2.-1.))*(dt==0.?0.:inversesqrt(dt))*uThread*gNear); } }`,
+    map: 'gTw = texture2D(tTwill, vMapUv*uWeave); { vec2 fw=fwidth(vMapUv*uWeave)*16.; gNear=smoothstep(.9,.25,max(fw.x,fw.y)); } diffuseColor.rgb *= mix(1., .72+.42*gTw.a, gNear*min(uThread*1.6,1.)); float cl = dot(diffuseColor.rgb, vec3(.3,.59,.11)); diffuseColor.rgb = (mix(vec3(cl), diffuseColor.rgb, uSat)*uGain+uLift)*uTint; if (!gl_FrontFacing) diffuseColor.rgb *= .16;',
   });
 }
 
@@ -75,19 +87,20 @@ export function hair(map, o = {}) {
   const m = new THREE.MeshPhysicalMaterial({ map, roughness: 0.95, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.32, alphaToCoverage: true, specularIntensity: 0.02, envMapIntensity: 0.45 });
   return patch(m, 'hair', { soft: o, final: 'outgoingLight = min(outgoingLight, vec3(1.1));',
     uniforms: { uTint: { value: new THREE.Color(o.tint ?? '#ffffff') }, uSat: { value: o.sat ?? 1 }, uGain: { value: o.gain ?? 1 }, uShine: { value: o.shine ?? 1 }, uLift: { value: o.lift ?? 0 } },
-    head: 'uniform vec3 uTint; uniform float uSat,uGain,uShine,uLift;',
-    map: `float hl = dot(diffuseColor.rgb, vec3(.3,.59,.11)); diffuseColor.rgb = (mix(vec3(hl), diffuseColor.rgb, uSat)*uGain+uLift)*uTint; vec2 hd=fwidth(vMapUv); float hm=max(0.,log2(max(hd.x,hd.y)*1024.)); diffuseColor.a = smoothstep(.12,.7,diffuseColor.a*(1.+hm*.34)); float hs = fract(sin(dot(floor(vMapUv*vec2(420.,2.)),vec2(12.9,78.2)))*43758.5); diffuseColor.rgb *= mix(.62+.76*hs, 1., smoothstep(.0006,.0024,hd.x));`,
+    vhead: 'attribute vec4 edge; varying float vEdge;', vbody: 'vEdge = edge.r;',
+    head: 'uniform vec3 uTint; uniform float uSat,uGain,uShine,uLift; varying float vEdge;',
+    map: `float hl = dot(diffuseColor.rgb, vec3(.3,.59,.11)); diffuseColor.rgb = (mix(vec3(hl), diffuseColor.rgb, uSat)*uGain+uLift)*uTint; vec2 hd=fwidth(vMapUv); float hm=max(0.,log2(max(hd.x,hd.y)*1024.)); diffuseColor.a = smoothstep(.12,.7,diffuseColor.a*(1.+hm*.34)); float hs = fract(sin(dot(floor(vMapUv*vec2(420.,2.)),vec2(12.9,78.2)))*43758.5); { float e1=fract(sin(floor(vMapUv.x*210.)*12.9)*43758.5), e2=fract(sin(floor(vMapUv.x*640.)*7.7)*43758.5), el=e1*.45+e2*.45; diffuseColor.a *= vEdge>.995?1.:smoothstep(el, el+.22, vEdge*1.12); } diffuseColor.rgb *= mix(.62+.76*hs, 1., smoothstep(.0006,.0024,hd.x));`,
     // Two highlights along the strand, the second tinted by the hair itself
     light: `vec3 irradiance = (dotNL*.75+.12) * directLight.color; { vec3 up = normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); vec3 Th = normalize(up - geometryNormal*dot(up,geometryNormal)); vec3 Hh = normalize(directLight.direction + geometryViewDir);
       float n1 = fract(sin(dot(floor(vMapUv*vec2(260.,3.)),vec2(12.9,78.2)))*43758.5)-.5; float t1 = dot(normalize(Th+geometryNormal*(.10+n1*.22)),Hh), t2 = dot(normalize(Th+geometryNormal*(-.12+n1*.22)),Hh);
       float s1 = pow(max(0.,1.-t1*t1),90.), s2 = pow(max(0.,1.-t2*t2),26.); reflectedLight.directSpecular += min(directLight.color*uShine*(s1*.018 + s2*.30*material.diffuseColor)*saturate(dotNL*2.5+.05), vec3(.45)); }`,
   });
 }
-export const eye = (map, gaze) => patch(new THREE.MeshPhysicalMaterial({ map, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.12, alphaTest: 0.5 }), 'eye', { gaze,
-  map: 'diffuseColor.rgb *= vec3(.62,.59,.57); { float il = dot(diffuseColor.rgb,vec3(.3,.59,.11)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*1.5, smoothstep(.45,.12,il)*smoothstep(.01,.05,il)); }',
+export const eye = (map, gaze) => patch(new THREE.MeshPhysicalMaterial({ map, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.12, alphaTest: 0.5 }), 'eye', { gaze, head: 'varying vec3 vEy;',
+  map: 'float lid = mix(.20,1.,smoothstep(.40,-.02,vEy.y))*mix(.72,1.,smoothstep(-.50,-.18,vEy.y))*mix(.50,1.,smoothstep(.86,.40,abs(vEy.x))); diffuseColor.rgb *= mix(vec3(1.,.80,.76),vec3(1.),smoothstep(.75,.30,abs(vEy.x)))*lid; diffuseColor.rgb *= vec3(.62,.59,.57); { float il = dot(diffuseColor.rgb,vec3(.3,.59,.11)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*1.5, smoothstep(.45,.12,il)*smoothstep(.01,.05,il)); }',
   final: 'outgoingLight += uAura*uAuraPow*.10*diffuseColor.rgb*3.;' });
 // The cornea: nothing but reflection, laid over the iris
 export const cornea = (map, gaze) => { const m = new THREE.MeshPhysicalMaterial({ map, color: '#000', roughness: 0.03, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-  return patch(m, 'cornea', { gaze, map: 'if (diffuseColor.a > .5) discard; diffuseColor = vec4(0.,0.,0.,1.);' }); };
+  return patch(m, 'cornea', { gaze, head: 'varying vec3 vEy;', final: 'outgoingLight *= mix(.15,1.,smoothstep(.42,.12,vEy.y));', map: 'if (diffuseColor.a > .5) discard; diffuseColor = vec4(0.,0.,0.,1.);' }); };
 export const lash = (map, color = '#150d0a') => patch(new THREE.MeshStandardMaterial({ map, color, roughness: 0.9, transparent: true, side: THREE.DoubleSide, depthWrite: false }), 'lash', {});
 export const teeth = (map) => patch(new THREE.MeshPhysicalMaterial({ map, roughness: 0.25, clearcoat: 0.6 }), 'teeth', { map: 'diffuseColor.rgb *= .62;' });

@@ -9,7 +9,7 @@ export const FIGHTERS = [
     trait: 'Simple and determined', line: 'Says it once and means it. Plants both feet and pushes until something moves.',
     power: 'Groundswell', what: 'Every heartbeat doubles the weight behind the next blow. The floor gives up first.', water: 'The water rises and spills over.',
     color: '#ffab3d', hot: '#fff0cf', deep: '#b3420a', ui: '#ffb454', flow: { up: 1.5, turb: 1.0, out: 0.35, swirl: 0, thick: 1.15, life: 1.0 }, gust: 0.35, wind: [0, 0.5, -0.1],
-    mat: { hair: { tint: '#2a211c', sat: 0, gain: 0.9, shine: 0.5 }, wear0: { tint: '#8d8069', sat: 0.3, gain: 0.62, bump: 1.2, soft: [1.1,0.98,0.02,10] }, wear1: { tint: '#9a8a76', sat: 0.35, gain: 0.75 }, wear2: { rough: 0.55, gain: 0.9 }, skin: { rough: 0.5, oil: 0.3 } }, face: { browDown: 0.55, press: 0.35, squint: 0.3 },
+    mat: { hair: { tint: '#2a211c', sat: 0, gain: 0.9, shine: 0.5 }, wear0: { tint: '#8d8069', sat: 0.3, gain: 0.62, bump: 1.2, fold: 0.0045, soft: [1.1,0.98,0.02,10] }, wear1: { tint: '#9a8a76', sat: 0.35, gain: 0.75, fold: 0.0027 }, wear2: { rough: 0.55, gain: 0.9, thread: 0 }, skin: { relief: 0.50, root: '#15100d', rough: 0.5, oil: 0.3 } }, face: { browDown: 0.55, press: 0.35, squint: 0.3 },
     poses: {
       idle: { hip: [0, -0.06, -0.01], hipR: [0.05, -0.1, 0], spine: [0.1, 0.02, 0], head: [0.1, 0.06, 0], clavL: [0.05, 0.1], clavR: [0.05, 0.1],
         handR: [-0.045, 1.2, 0.3], elbowR: [-0.9, 1.0, -0.1], aimR: [0.95, 0.15, 0.25], palmR: [-0.1, -0.1, -1], curlR: FIST, handL: [0.15, 1.19, 0.335], elbowL: [0.9, 1.0, -0.1], aimL: [-0.72, 0.62, 0.1], palmL: [-0.62, -0.05, -0.8], curlL: [0.45, 0.42, 0.45, 0.5, 0.55],
@@ -28,7 +28,7 @@ export const FIGHTERS = [
     trait: 'Whimsical and hard to pin down', line: 'Leans, tilts, changes the subject. You will check your pockets later.',
     power: 'Fickle Mercury', what: 'Aura with the nature of liquid metal: a ribbon, then thorns, then silk. Never one thing for long.', water: 'The water turns sweet.',
     color: '#ff6ec7', hot: '#ffe9f7', deep: '#6d1480', ui: '#ff8fd2', flow: { up: 0.75, turb: 1.1, out: 0.15, swirl: 1.0, thick: 0.9, life: 1.15 }, gust: 0.3, wind: [0.25, 0.1, -0.2],
-    mat: { hair: { tint: '#8a2f22', sat: 0, gain: 1.6, lift: 0.1, shine: 0.9, soft: [1.55,1.38,0.03,14] }, wear0: { tint: '#8a8a95', sat: 0, gain: 0.5, rough: 0.5, soft: [0.55,0.08,0.05,8] }, wear1: { tint: '#5c1440', sat: 0, gain: 0.55, sheen: 1, sheenColor: '#a0407a', soft: [1.02,0.42,0.2,7] }, wear2: { rough: 0.4 }, skin: { tone: '#d9c6bb', oil: 0.12 } }, face: { smile: 0.5, browUpL: 0.7, squint: 0.35 },
+    mat: { hair: { tint: '#8a2f22', sat: 0, gain: 1.6, lift: 0.1, shine: 0.9, soft: [1.55,1.38,0.03,14] }, wear0: { tint: '#8a8a95', sat: 0, gain: 0.5, rough: 0.5, fold: 0.0027, soft: [0.55,0.08,0.05,8] }, wear1: { tint: '#5c1440', sat: 0, gain: 0.55, sheen: 1, sheenColor: '#a0407a', fold: 0.0045, soft: [1.02,0.42,0.2,7] }, wear2: { rough: 0.4, thread: 0 }, skin: { relief: 0.10, root: '#4e140d', tone: '#d9c6bb', oil: 0.12 } }, face: { smile: 0.5, browUpL: 0.7, squint: 0.35 },
     poses: {
       idle: { yaw: [0.28], hip: [0.055, -0.02, 0], hipR: [0, 0.08, 0.12], spine: [-0.05, -0.12, -0.16], chest: [-0.03, -0.08, -0.04], head: [0.05, -0.2, 0.16], clavR: [0.06, 0.1], clavL: [0, -0.1],
         handR: [-0.33, 1.27, 0.3], elbowR: [-0.5, 0.75, 0.0], aimR: [-0.35, 0.35, 0.8], palmR: [0.1, 1, -0.12], curlR: [0.1, 0.1, 0.18, 0.28, 0.36], spreadR: [0.5], handL: [0.2, 0.95, 0.12], elbowL: [0.75, 1.15, -0.45], aimL: [-0.55, -0.6, 0.45], palmL: [-0.75, 0.1, -0.6], curlL: SOFT,
@@ -46,7 +46,7 @@ export const FIGHTERS = [
     trait: 'Impatient and quick to flare', line: 'Already mid-stride. The details can catch up later, and so can everyone else.',
     power: 'Return to Sender', what: 'Aura that leaves the body and keeps its shape. Nine sparks, thrown hard, each one certain to come home.', water: 'The water changes colour.',
     color: '#4fd8ff', hot: '#effcff', deep: '#0b4fae', ui: '#7fe0ff', flow: { up: 0.9, turb: 1.2, out: 0.8, swirl: 0, thick: 0.85, life: 0.8 }, gust: 0.4, wind: [0.1, 0.15, -0.5],
-    mat: { hair: { tint: '#3a2a20', sat: 0, gain: 0.5, soft: [1.6,1.52,0.02,20] }, wear0: { tint: '#d6a80c', sat: 0, gain: 2.5, lift: 0.12, sheen: 0.3, rough: 0.75 }, wear1: { gain: 1.1, sat: 0.5 }, wear2: { gain: 1.2 }, skin: { tone: '#d8c3b2', oil: 0.2 } }, face: { browDown: 0.45, browIn: 0.1, smile: 0.25, open: 0.1, wide: 0.15 },
+    mat: { hair: { tint: '#3a2a20', sat: 0, gain: 0.5, soft: [1.6,1.52,0.02,20] }, wear0: { tint: '#d6a80c', sat: 0, gain: 2.5, lift: 0.12, sheen: 0.3, rough: 0.75, fold: 0.0063 }, wear1: { gain: 1.1, sat: 0.5, fold: 0.0036 }, wear2: { gain: 1.2, thread: 0.2 }, skin: { relief: 0.35, root: '#17100c', tone: '#d8c3b2', oil: 0.2 } }, face: { browDown: 0.45, browIn: 0.1, smile: 0.25, open: 0.1, wide: 0.15 },
     poses: {
       idle: { yaw: [-0.35], hip: [0, -0.15, 0.02], hipR: [0.16, 0.1, 0], spine: [0.14, 0.18, 0], head: [-0.06, 0.1, 0.06], clavL: [0.02, 0.35], clavR: [0.08, -0.25],
         handL: [0.2, 1.24, 0.5], elbowL: [0.7, 0.75, 0.1], aimL: [-0.1, 0.85, 0.5], palmL: [-0.15, -0.35, 0.95], curlL: [0.05, 0.08, 0.1, 0.16, 0.22], spreadL: [0.8], handR: [-0.3, 1.02, -0.02], elbowR: [-0.7, 1.15, -1.0], aimR: [0.1, 0.25, 0.95], palmR: [1, 0.05, 0], curlR: FIST,
@@ -65,7 +65,7 @@ export const FIGHTERS = [
     trait: 'High-strung and exacting', line: 'Heels together, cuffs level, nothing out of place. Notices if you move a chair.',
     power: 'The Ninth Lock', what: 'Aura made solid. Nine keys cut to measure, and each one locks a single thing: a door, a joint, a breath.', water: 'Flecks form in the water.',
     color: '#8ea2ff', hot: '#f1f3ff', deep: '#2a2f9a', ui: '#a9b8ff', flow: { up: 0.85, turb: 0.5, out: 0.1, swirl: 0, thick: 0.75, life: 1.0 }, gust: 0.1, wind: [0, 0.05, -0.05],
-    mat: { hair: { tint: '#8f8c8a', sat: 0, gain: 1.0, shine: 0.6 }, wear0: { tint: '#8fa3c8', sat: 0.55, gain: 0.62 }, wear1: { rough: 0.3 }, skin: { tone: '#d6c6bc', oil: 0.1 } }, face: { press: 0.5, browDown: 0.3, browUpR: 0.25 },
+    mat: { hair: { tint: '#8f8c8a', sat: 0, gain: 1.0, shine: 0.6 }, wear0: { tint: '#8fa3c8', sat: 0.55, gain: 0.62, fold: 0.0040 }, wear1: { rough: 0.3, thread: 0 }, skin: { relief: 0.55, root: '#3b3836', tone: '#d6c6bc', oil: 0.1 } }, face: { press: 0.5, browDown: 0.3, browUpR: 0.25 },
     poses: {
       idle: { hip: [0, 0, 0], spine: [-0.02, 0, 0], chest: [-0.05, 0, 0], head: [0.1, -0.05, 0], clavL: [0.02, 0.05], clavR: [0.04, 0.05],
         handL: [0.12, 1.15, 0.27], elbowL: [0.7, 0.9, -0.3], aimL: [-0.85, 0.3, 0.3], palmL: [-0.25, -0.25, -1], curlL: [0.35, 0.4, 0.5, 0.55, 0.6], handR: [-0.03, 1.2, 0.325], elbowR: [-0.75, 0.85, -0.1], aimR: [0.8, -0.25, 0.1], palmR: [0.1, -0.35, -1], curlR: PINCH,
@@ -83,7 +83,7 @@ export const FIGHTERS = [
     trait: 'Logical, and on her own clock', line: 'Thinks it through, then lets everyone else do the running.',
     power: 'Paper Parliament', what: 'Aura that steers. Folded birds on threads from one unhurried hand. They vote on everything, and it is always unanimous.', water: 'The leaf begins to move.',
     color: '#8ff0a4', hot: '#f2ffe9', deep: '#12704f', ui: '#a4f0b0', flow: { up: 1.0, turb: 0.3, out: 0.05, swirl: 0.15, thick: 0.85, life: 1.2 }, gust: 0.14, wind: [0.1, 0.05, -0.1],
-    mat: { hair: { tint: '#d9d6d0', sat: 0, gain: 1.5, shine: 0.7 }, wear0: { tint: '#123f33', sat: 0.12, gain: 0.8, sheen: 0.9, sheenColor: '#4f9a7a', soft: [0.88,0.08,0.13,6] }, skin: { tone: '#dac6b4', oil: 0.05, pore: 1.2 } }, face: { blinkL: 0.3, blinkR: 0.3, smile: 0.3 },
+    mat: { hair: { tint: '#d9d6d0', sat: 0, gain: 1.5, shine: 0.7 }, wear0: { tint: '#123f33', sat: 0.12, gain: 0.8, sheen: 0.9, sheenColor: '#4f9a7a', fold: 0.0036, soft: [0.88,0.08,0.13,6] }, skin: { relief: 0.50, root: '#4a4642', tone: '#dac6b4', oil: 0.05, pore: 1.2 } }, face: { blinkL: 0.1, blinkR: 0.1, smile: 0.3 },
     poses: {
       idle: { yaw: [0.12], hip: [0, 0, 0], spine: [0.08, -0.03, 0], head: [0.06, 0.08, -0.05], clavR: [0.02, 0.1],
         handR: [-0.3, 1.18, 0.34], elbowR: [-0.7, 0.8, -0.1], aimR: [0.1, -0.25, 0.9], palmR: [0.1, -1, -0.2], curlR: [0.25, 0.3, 0.38, 0.3, 0.2], spreadR: [0.6], handL: [0.06, 1.0, 0.25], elbowL: [0.7, 0.85, -0.2], aimL: [-0.9, 0.15, 0.25], palmL: [-0.1, 0.25, -0.95], curlL: [0.3, 0.3, 0.35, 0.4, 0.45],
@@ -101,7 +101,7 @@ export const FIGHTERS = [
     trait: 'Independent and magnetic', line: 'Ignores the floor the way she ignores advice. You look anyway.',
     power: 'Noon Eclipse', what: 'Aura that fits no other box. A black sun rises indoors, and light itself bends to get a better look.', water: 'Something else happens.',
     color: '#b18cff', hot: '#fff3df', deep: '#2b1166', ui: '#c9b0ff', flow: { up: 0.8, turb: 0.8, out: 0.15, swirl: -0.5, thick: 1.0, life: 1.3 }, gust: 0.3, wind: [0, 0.16, -0.15],
-    mat: { wear0: { tint: '#e6d9c2', sat: 0.1, gain: 4.2, lift: 0.03, soft: [0.95,0.08,0.24,6] }, skin: { oil: 0.32 } }, face: { blinkL: 0.22, blinkR: 0.22, browUpL: 0.2, browUpR: 0.2 },
+    mat: { wear0: { tint: '#e6d9c2', sat: 0.1, gain: 4.2, lift: 0.03, fold: 0.0036, soft: [0.95,0.08,0.24,6] }, skin: { relief: 0.45, stub: 0.6, root: '#140d0a', oil: 0.32 } }, face: { blinkL: 0.22, blinkR: 0.22, browUpL: 0.2, browUpR: 0.2 },
     poses: {
       idle: { lift: [0.3], yaw: [0.08], hipR: [-0.06, 0, -0.03], spine: [-0.08, 0, 0.02], chest: [-0.06, 0, 0], head: [0.06, 0, -0.07], clavL: [0.02, -0.05], clavR: [0.02, -0.05],
         handL: [0.37, 0.98, 0.16], elbowL: [0.8, 1.1, -0.6], aimL: [0.3, -0.7, 0.5], palmL: [-0.25, 0.45, 0.85], curlL: [0.15, 0.12, 0.2, 0.28, 0.34], spreadL: [0.4], handR: [-0.37, 1.0, 0.16], elbowR: [-0.8, 1.1, -0.6], aimR: [-0.3, -0.7, 0.5], palmR: [0.25, 0.45, 0.85], curlR: [0.15, 0.12, 0.2, 0.28, 0.34], spreadR: [0.4],

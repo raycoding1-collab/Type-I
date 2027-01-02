@@ -65,9 +65,9 @@ export class Actor {
     }
     if (/eyebrow/.test(n)) { o.material = M.lash(m.map, c.brow || '#1a100b'); o.castShadow = false; o.renderOrder = 1; } else if (/eyelash/.test(n)) { o.material = M.lash(m.map, '#0c0705'); o.castShadow = false; o.renderOrder = 3; }
     else if (/teeth/.test(n)) o.material = M.teeth(m.map);
-    else if (/hair/.test(k + m.name)) { o.material = M.hair(m.map, { ...c.hair, deq, soft: this.softness(c.hair?.soft) }); }
+    else if (/hair/.test(k + m.name)) { const g = o.geometry, n = g.attributes.position.count; g.setAttribute('edge', g.attributes.color || new THREE.BufferAttribute(new Float32Array(n * 4).fill(1), 4)); g.deleteAttribute('color'); o.material = M.hair(m.map, { ...c.hair, deq, soft: this.softness(c.hair?.soft) }); }
     else if (k.startsWith('wear')) { o.material = M.cloth(m.map, m.normalMap, { ...c[k], deq, soft: this.softness(c[k].soft) }); if (c[k].soft) o.customDepthMaterial = M.clothDepth({ deq, soft: this.soft[this.soft.length - 1] }); }
-    else { o.material = M.skin(m.map, c.skin); this.skinMesh = o; }
+    else { const g = o.geometry, col = g.attributes.color; g.setAttribute('scalp', col || new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4)); if (col) g.deleteAttribute('color'); o.material = M.skin(m.map, c.skin); this.skinMesh = o; }
     this.meshes.push(o);
   }
   softness(s) { const u = { uSoft: { value: new THREE.Vector4(...(s || [0, 0, 0, 0])) }, uWind: { value: V() }, uSwing: { value: V() }, uGust: { value: 0 } }; this.soft.push(u); return u; }

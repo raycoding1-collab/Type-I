@@ -25,10 +25,10 @@ There is no build step and no external request: everything is served from this r
 - `js/cine/actor.js` performs: inverse kinematics, springs, breath, blinks, gaze
 - `js/cine/matter.js` is skin, eyes, hair and cloth; `hall.js` the room and its wet floor
 - `js/cine/aura.js` is a small fluid simulation fed by the fighter's silhouette; `powers.js` the six abilities
-- `js/cine/lens.js` is focus, motion blur, glow, the black hole and the film grade
+- `js/cine/lens.js` is super-resolution, contact shadows, focus, motion blur, glow, the black hole and the film grade
 - `js/cine/ui.js` and `glass.js` are the dial and the water
 
-The picture starts at a quality guessed from your graphics chip and steps down if frames run slow. Add `?q=0` (lightest) to `?q=3` (richest) to the address to set it yourself.
+The picture starts at a quality guessed from your graphics chip steps down if frames run slow, and steps up when there is room to spare. Add `?q=0` (lightest) to `?q=3` (richest) to the address to set it yourself.
 
 ## Run it locally
 
