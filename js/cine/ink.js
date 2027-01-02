@@ -73,7 +73,7 @@ const FACE = `
     float hi=fill(length((e-vec2(-.34*sd,.42))*vec2(1.,.82))-eD.w,px/eC.x)+fill(length(e-vec2(.38*sd,-.46))-eD.w*.45,px/eC.x); ir=mix(ir,vec3(1.35),clamp(hi,0.,1.)); wh=mix(wh,ir,fill(r-1.,px/eC.x)); col=mix(col,wh,in1);
     // lashes: heavy above and heavier towards the outside, a flick past the corner, a hint below
     float ow=smoothstep(-1.05,1.,x), wg=x>1.?(x-1.)*eB.w*eA.z*1.3:0.; float lt=eB.z*(.40+.80*ow)*(1.-.45*cl)*(1.-smoothstep(1.,1.34,x))*smoothstep(-1.14,-.8,x); float ly=q.y-(x>1.?wg-.0*eA.z:U)-lt*.35; col=mix(col,lashC,stroke(ly,lt*.62,px)*step(-1.14,x)*step(x,1.34));
-    col=mix(col,lashC,stroke(q.y-Lw,eD.z*smoothstep(-.35,.75,x),px)*step(ax,1.)*(1.-.5*cl)); col=mix(col,deep,stroke(q.y-U-eD.y-.10*H*(1.-cl),.0022,px)*smoothstep(-.9,-.4,x)*(1.-smoothstep(.9,1.1,x))*.85);
+    col=mix(col,lashC,stroke(q.y-Lw,eD.z*smoothstep(-.35,.75,x)*(1.-smoothstep(.90,1.04,abs(x))),px)*step(abs(x),1.04)*(1.-.5*cl)); col=mix(col,deep,stroke(q.y-U-eD.y-.10*H*(1.-cl),.0022,px)*smoothstep(-.9,-.4,x)*(1.-smoothstep(.9,1.1,x))*.85);
     // tired or old: the line under the eye
     col=mix(col,deep,uAge*.8*stroke(q.y-Lw+.022-.010*(1.-ax*ax),.0016,px)*smoothstep(-.9,-.2,x)*(1.-smoothstep(.5,.95,x)));
     float bx=(fp.x*sd-eA.x)/(eA.z*1.12), by=eA.y+bA.x+up*.022-uDown*.030*(1.-.35*bx)+uIn*.022*(1.-bx)*.5+uWide*.012+uSneer*-.006; float bc=by+(bA.y+uDown*.085-uIn*.06)*bx*eA.z*2.+bA.z*(1.-bx*bx)*(1.+up*.6); float bt=bA.w*(1.-smoothstep(-.2,1.15,bx)*.86)*smoothstep(-1.12,-.86,bx); col=mix(col,browC*mix(.55,1.,litF),stroke(fp.y-bc,bt,px)*step(bx,1.15)*step(-1.12,bx)); }
