@@ -1,0 +1,5 @@
+html { background: #050608; } main { max-width: min(1500px, 150vh); padding: clamp(0px, 3vw, 44px) clamp(0px, 3vw, 44px) 56px; }
+video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+.under { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; margin: 26px 20px 6px; } .under h1 { font-size: clamp(34px, 4.4vw, 56px); margin: 0; } .under p { margin: 0; }
+.go { display: inline-block; padding: 13px 24px 14px; background: #c9a867; color: #14100a; font-weight: 700; text-decoration: none; } .go:hover { background: #e3c68a; } .go:active { background: #b3935a; }
+.note { margin: 14px 20px 0; max-width: 62ch; color: #b3ada1; font-size: 15px; }

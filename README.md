@@ -4,6 +4,8 @@ An interactive film in the browser. Pick one of the six Nen types from *Hunter Ã
 
 **See it: https://raycoding1-collab.github.io/Type-I/**
 
+**Watch the trailer: https://raycoding1-collab.github.io/Type-I/trailer.html** (46 seconds, with sound)
+
 Nen, its types and the water reading belong to Yoshihiro Togashi. The six fighters, their abilities and the hall are original fan work. Asset authors and licences are on the [credits page](credits.html).
 
 ## Controls
@@ -28,7 +30,9 @@ There is no build step and no external request: everything is served from this r
 - `js/cine/lens.js` is super-resolution, contact shadows, focus, motion blur, glow, the black hole and the film grade
 - `js/cine/ui.js` and `glass.js` are the dial and the water
 
-The picture starts at a quality guessed from your graphics chip steps down if frames run slow, and steps up when there is room to spare. Add `?q=0` (lightest) to `?q=3` (richest) to the address to set it yourself.
+The picture starts at a quality guessed from your graphics chip, steps down if frames run slow, and steps up when there is room to spare. Add `?q=0` (lightest) to `?q=3` (richest) to the address to set it yourself.
+
+The trailer was rendered frame by frame from the same code at 2560 Ã— 1440. Its music was synthesised for it.
 
 ## Run it locally
 
